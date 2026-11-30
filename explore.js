@@ -3,7 +3,7 @@
 import { WARPS } from './world.js';
 import { UP_SPAWN } from './spiral.js';
 import { TOWER_SPAWN } from './tower.js';
-import { TOWN_SPAWN } from './town.js';
+import { TOWN_SPAWN, GOSLAR_SPAWN } from './town.js';
 
 const IDLE_SEC = 150; // さわらないまま、これだけたつと始まる
 const W = Object.fromEntries(WARPS.map((w) => [w.id, w]));
@@ -31,8 +31,8 @@ export function createExplore({ player, blocked, isStarted, town, S, data = {} }
     at('mind', { line: safe(() => cnt('mind', '心の記録 ')) }),
     at('beer', { line: () => 'ビアガーデンはきょうもにぎやか' }),
     at('factory', { line: safe(() => (data.factory && data.factory.urgentCount ? `今やること ${data.factory.urgentCount}件・` : '') + cnt('tasks', 'タスク ')) }),
-    Object.assign({ id: 'town', name: '記録の街', kind: 'out', line: safe(() => `人口 ${(town.total || 0).toLocaleString('ja-JP')}・今月 +${town.month || 0}`) }, TOWN_SPAWN),
-    { id: 'town2', name: '記録の街　時計塔の広場', kind: 'out', x: 31, z: 104.5, yaw: 0.3, pitch: 0.2, line: safe(() => (town.today ? `きょうの灯籠 ${town.today}個` : '住人が通りを歩いている')) },
+    Object.assign({ id: 'town', name: '汽車の駅　記録の街ゆき', kind: 'out', line: safe(() => `ゴスラーの人口 ${(town.total || 0).toLocaleString('ja-JP')}・今月 +${town.month || 0}`) }, TOWN_SPAWN),
+    Object.assign({ id: 'town2', name: '記録の街ゴスラー　マルクト広場', kind: 'in', line: safe(() => (town.today ? `きょうの灯籠 ${town.today}個` : '鷲の噴水のまわりを住人が歩いている')) }, GOSLAR_SPAWN),
     at('stones', { line: () => 'SixTONES館に6色の光' }),
     at('field', { line: safe(() => { const s = data.sports && data.sports.weekStats && data.sports.weekStats(); return s ? `今週 ${s.km.toFixed(1)}km・${s.n}回` : cnt('run', '運動 '); }) }),
     at('cinema', { line: safe(() => { const l = (data.cinema && data.cinema.list) || []; return l.length ? `動画 ${l.length}本・観たい ${l.filter((v) => v && v.status === '観たい').length}本` : cnt('videos', '動画 '); }) }),
