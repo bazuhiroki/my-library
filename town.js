@@ -205,7 +205,7 @@ export function createTown({ scene, colliders, world, player, zones }) {
   function openTrainCard() {
     const atMain = trainZ < 200;
     card.innerHTML = `<button type='button' class='x' aria-label='閉じる'>×</button><h3></h3><div class='tc-n'></div><button type='button' class='go'></button>`;
-    card.querySelector('h3').textContent = atMain ? '汽車　記録の街ゴスラーゆき' : '汽車　My Libraryゆき';
+    card.querySelector('h3').textContent = atMain ? '汽車　記録の街ゴスラーゆき' : '汽車　Nomin中央駅ゆき';
     card.querySelector('.tc-n').textContent = atMain ? `ドイツの古い鉱山の町をまねた、記録の街へ。人口 ${stats.total.toLocaleString('ja-JP')}` : '森をぬけて、図書館の駅へもどります';
     const go = card.querySelector('.go'); go.textContent = atMain ? '乗る' : '帰る';
     go.onclick = () => { card.classList.remove('on'); startRide(atMain ? 1 : -1); };
@@ -227,7 +227,7 @@ export function createTown({ scene, colliders, world, player, zones }) {
       const p = r.dir > 0 ? GOSLAR_ARRIVE : TOWN_SPAWN;
       player.x = p.x; player.z = p.z; player.yaw = p.yaw; player.pitch = p.pitch; player.eye = 0;
       fade.style.opacity = '0'; skip.style.display = 'none'; document.body.classList.remove('exploring');
-      cap.textContent = r.dir > 0 ? 'ようこそ、ゴスラーへ' : 'My Library 駅'; cap.style.opacity = '1'; setTimeout(() => (cap.style.opacity = '0'), 2600);
+      cap.textContent = r.dir > 0 ? 'ようこそ、ゴスラーへ' : 'Nomin中央駅'; cap.style.opacity = '1'; setTimeout(() => (cap.style.opacity = '0'), 2600);
     }, 650);
     ride = null;
   }
@@ -242,7 +242,7 @@ export function createTown({ scene, colliders, world, player, zones }) {
     get riding() { return !!ride; },
     onData(f) { listeners.push(f); if (data) f(data); },
     openCard, closeCard() { card.classList.remove('on'); },
-    hint(camera) { if (ride) return null; return hitTrain(null, camera) ? [trainZ < 200 ? '汽車　記録の街ゴスラーゆき' : '汽車　My Libraryゆき', '　さわると乗れます'] : null; },
+    hint(camera) { if (ride) return null; return hitTrain(null, camera) ? [trainZ < 200 ? '汽車　記録の街ゴスラーゆき' : '汽車　Nomin中央駅ゆき', '　さわると乗れます'] : null; },
     pick(ndc, camera) { if (ride) return true; if (hitTrain(ndc, camera)) { openTrainCard(); return true; } return false; },
     update(dt, time, hour, camera) {
       const night = Math.min(1, Math.max(0, (Math.abs(hour - 12.5) - 5.2) / 1.4));
@@ -253,7 +253,7 @@ export function createTown({ scene, colliders, world, player, zones }) {
       // 旅
       if (ride) {
         ride.t += dt;
-        if (ride.phase === 'board' && ride.t > 0.7) { ride.phase = 'run'; ride.t = 0; fade.style.opacity = '0'; cap.textContent = ride.dir > 0 ? '記録の街ゴスラーへ' : 'My Libraryへ'; cap.style.opacity = '1'; setTimeout(() => (cap.style.opacity = '0'), 2400); }
+        if (ride.phase === 'board' && ride.t > 0.7) { ride.phase = 'run'; ride.t = 0; fade.style.opacity = '0'; cap.textContent = ride.dir > 0 ? '記録の街ゴスラーへ' : 'Nomin中央駅へ'; cap.style.opacity = '1'; setTimeout(() => (cap.style.opacity = '0'), 2400); }
         if (ride.phase === 'run') {
           const D = Math.abs(ride.to - ride.from), T = 6 + D / 26, k = Math.min(1, ride.t / T);
           const s = k * k * (3 - 2 * k);
