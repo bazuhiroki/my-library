@@ -225,6 +225,41 @@ function makePolice(loans) {
   };
 }
 
+// ---------------- 褒める：「返しに行きます」を選んだら
+const CONF = Array.from({ length: 90 }, () => ({ x: Math.random(), d: Math.random(), s: 0.6 + Math.random(), c: ['#f2c84b', '#e24b4b', '#4b8de2', '#5cc47a', '#ffffff'][Math.floor(Math.random() * 5)], r: Math.random() * 6 }));
+function makePraise(n) {
+  const lines = [['よし！えらい！', 0, 1.5], ['ちゃんと返すあなたは立派だ！', 1.5, 3.2], [n > 1 ? `${n}冊とも、待っている人がいるぞ` : '次に読む人が待っているぞ', 3.2, 4.8], ['ご協力、感謝します！', 4.8, 99]];
+  return (g, W, H, t) => {
+    const m = Math.min(W, H), port = W <= H;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#5a3a1e'); bg.addColorStop(1, '#2a1a0c'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const sun = g.createRadialGradient(W / 2, H * 0.35, 0, W / 2, H * 0.35, m * 0.9); sun.addColorStop(0, 'rgba(255,230,160,.55)'); sun.addColorStop(1, 'rgba(255,230,160,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    // 後光
+    g.save(); g.translate(W / 2, H * (port ? 0.42 : 0.5)); g.rotate(t * 0.25);
+    for (let i = 0; i < 16; i++) { g.rotate(Math.PI / 8); g.fillStyle = 'rgba(255,236,170,.10)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(m * 0.9, -m * 0.07); g.lineTo(m * 0.9, m * 0.07); g.fill(); }
+    g.restore();
+    const s = m / (port ? 620 : 560), ox = W / 2, oy = H * (port ? 0.42 : 0.5) + (1 - ease(t / 0.5)) * H * 0.4;
+    drawOfficer(g, ox, oy, s, t + 10, t < 6, true);
+    // 紙ふぶき
+    for (const c of CONF) {
+      const y = ((c.d + t * 0.22 * c.s) % 1.1) * H - H * 0.05, x = c.x * W + Math.sin(t * 2 + c.r) * 20 * DPR;
+      g.save(); g.translate(x, y); g.rotate(t * 3 * c.s + c.r); g.fillStyle = c.c; g.fillRect(-5 * DPR, -3 * DPR, 10 * DPR, 6 * DPR); g.restore();
+    }
+    // はなまる
+    const hk = ease((t - 0.3) / 0.5);
+    if (hk > 0) {
+      const R = m * 0.11 * (0.6 + 0.4 * hk), hx = port ? W * 0.78 : ox + s * 230, hy = port ? H * 0.68 : oy - s * 40;
+      g.save(); g.translate(hx, hy); g.rotate(-0.2); g.globalAlpha = hk; g.strokeStyle = '#e24b4b'; g.lineWidth = 8 * DPR;
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; g.beginPath(); g.arc(Math.cos(a) * R * 0.75, Math.sin(a) * R * 0.75, R * 0.42, 0, Math.PI * 2); g.stroke(); }
+      g.beginPath(); g.arc(0, 0, R * 0.5, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#e24b4b'; g.font = `800 ${Math.round(R * 0.42)}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('えらい', 0, 0); g.restore();
+    }
+    const line = lines.find(([, a, b]) => t >= a && t < b) || lines[lines.length - 1];
+    const fs = Math.round(m * (line[0].length > 10 ? 0.05 : 0.07)); g.font = `800 ${fs}px ${SANS}`;
+    const tw = Math.min(W * 0.92, g.measureText(line[0]).width + 70 * DPR);
+    bubble(g, (W - tw) / 2, Math.max(16 * DPR, oy - s * 330 - fs * 2.4), tw, fs * 1.9, line[0], fs, '#1b6b3a');
+  };
+}
+
 // ---------------- 始まり
 async function loansNow() {
   try {
@@ -239,7 +274,7 @@ async function start() {
   const loans = await Promise.race([pending, new Promise((r) => setTimeout(() => r(null), 6000))]);
   if (loans && loans.length) {
     const v = await film(makePolice(loans), { dur: 9, loop: true, acts: Object.assign([['返しに行きます', 'ok', 'yes'], ['あとで', 'later', 'later']], { at: 6.4 }) });
-    if (v === 'yes') { try { localStorage.setItem('nomin:promise', new Date().toISOString()); } catch (_) {} }
+    if (v === 'yes') { try { localStorage.setItem('nomin:promise', new Date().toISOString()); } catch (_) {} await film(makePraise(loans.length), { dur: 6.4, skip: 'とじる ›' }); }
   }
 }
 document.documentElement.classList.add('film');
